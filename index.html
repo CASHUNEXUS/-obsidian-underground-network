@@ -277,13 +277,13 @@ function renderArchive(stage,id){
  // Story pacing: friendly exchanges first, a quiet gap, then subtle concern and the warning.
  const naturalTimes=[ [9,12],[9,24],[10,5],[10,18],[11,2],[11,14],[12,8],[12,19],[13,7],[13,21],[15,4],[15,16],[16,32],[16,44],[18,5],[18,19],[20,12],[20,24],[21,8],[21,20] ];
  const putSlot=(index,dayOffset,hour,minute)=>{if(index<schedule.length)schedule[index]={dayOffset:Math.min(Math.max(0,dayOffset),span-1),minuteOfDay:hour*60+minute};};
- for(let i=0;i<60;i++){const day=Math.floor(i/15),t=naturalTimes[i%20];putSlot(i,day,t[0],t[1]);}
+ for(let i=0;i<60;i++){const day=Math.floor(i/20),t=naturalTimes[i%20];putSlot(i,day,t[0],t[1]);}
  // Days 4–8 remain silent; low-key questions begin around day 9.
- for(let i=60;i<68;i++){const day=9+Math.floor((i-60)/4),t=[[10,14],[10,29],[13,6],[13,22],[18,11],[18,26],[20,3],[20,17]][i-60];putSlot(i,day,t[0],t[1]);}
+ for(let i=60;i<68;i++){const day=8+Math.floor((i-60)/4),t=[[10,14],[10,29],[13,6],[13,22],[18,11],[18,26],[20,3],[20,17]][i-60];putSlot(i,day,t[0],t[1]);}
  // The explicit warning lands about a week after the friendly stretch.
- for(let i=68;i<73;i++){const t=[[9,7],[9,19],[9,42],[10,3],[10,18]][i-68];putSlot(i,10,t[0],t[1]);}
+ for(let i=68;i<73;i++){const t=[[9,7],[9,19],[9,42],[10,3],[10,18]][i-68];putSlot(i,9,t[0],t[1]);}
  // Keep the remaining plot after the warning so nothing jumps ahead of it.
- for(let i=73;i<schedule.length;i++)schedule[i]={dayOffset:Math.max(Math.min(11,span-1),schedule[i].dayOffset),minuteOfDay:schedule[i].minuteOfDay};
+ for(let i=73;i<schedule.length;i++)schedule[i]={dayOffset:Math.max(Math.min(10,span-1),schedule[i].dayOffset),minuteOfDay:schedule[i].minuteOfDay};
  const rows=events.map((ev,i)=>{
   const slot=schedule[i],date=new Date(startDate.getTime()+slot.dayOffset*86400000),day=date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
   const hour=Math.floor(slot.minuteOfDay/60),minute=slot.minuteOfDay%60,second=Math.floor(randomTimeline()*60),time=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':'+String(second).padStart(2,'0');
