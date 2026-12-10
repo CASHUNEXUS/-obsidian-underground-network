@@ -67,7 +67,14 @@ main{position:relative;z-index:2;max-width:1180px;margin:auto;padding:28px 28px 
 <footer class="footer"><span>OBSIDIAN UNDERGROUND NETWORK // FICTIONAL INTERFACE</span><span>NO LOGS · NO CONNECTION · NO TRACE</span></footer>
 </main>
 <script>
-const intro=document.getElementById('intro');setTimeout(()=>intro.classList.add('hide'),5200);const nexusParams=new URLSearchParams(location.search);if(nexusParams.get('nexus')==='approved'){const stage=document.getElementById('nexus-next-stage');if(stage){stage.style.display='block';stage.classList.add('active');setTimeout(()=>stage.scrollIntoView({behavior:'smooth',block:'center'}),350);}}
+const intro=document.getElementById('intro');setTimeout(()=>intro.classList.add('hide'),5200);const nexusParams=new URLSearchParams(location.search);if(nexusParams.get('nexus')==='approved'){
+ const gateway=nexusParams.get('gateway')||'ir',duration=Math.max(1,Math.min(60,Number(nexusParams.get('duration'))||1)),ref=nexusParams.get('ref')||'';
+ const amount=Number(nexusParams.get('amount'))||((gateway==='vip')?60:30),panel=document.getElementById('panel-'+gateway),out=document.getElementById('out-'+gateway);
+ if(panel&&out){panel.classList.add('active');out.classList.add('show');const returnUrl=new URL(location.origin+location.pathname);returnUrl.searchParams.set('gateway',gateway);returnUrl.searchParams.set('duration',String(duration));
+ out.innerHTML='<strong>NEXUS AUTHORIZATION RECEIVED</strong><br>PORT WINDOW // '+String(duration).padStart(2,'0')+'<div style="text-align:center;padding:16px 0"><div id="qr-approved" style="display:inline-block;background:#fff;padding:12px"></div></div><div style="text-align:center;color:#9db0a5">Authorization confirmed by the local Cashu Nexus demo wallet.</div><button class="hack-start-btn" style="margin:20px auto 0" onclick="startHackingSequence()">▶ &nbsp; START HACKING SEQUENCE</button>';
+ new QRCode(document.getElementById('qr-approved'),{text:JSON.stringify({kind:'obsidian-nexus-demo',amount,ref,returnUrl:returnUrl.href}),width:196,height:196,colorDark:'#071018',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ setTimeout(()=>out.scrollIntoView({behavior:'smooth',block:'center'}),350);}
+ }
 function openPanel(id){closePanels();const p=document.getElementById('panel-'+id);p.classList.add('active');setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'center'}),60)}
 function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'))}
 function simulate(id){
