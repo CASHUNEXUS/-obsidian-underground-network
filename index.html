@@ -130,7 +130,24 @@ function renderArchive(stage,id){
   {type:'SMS IN',side:'IN',text:'فعلاً هیچ‌جا نرو و به کسی چیزی نگو.'},
   {type:'SMS OUT',side:'OUT',text:'باید چند روز ناپدید بشم.'}
  ];
- const daySlots=[0,0,0,1,1,2,2,2,3,3,4,4,4,5,5,5,6,6,6,6];
+ const extraMessages=[
+  {type:'SMS OUT',side:'OUT',text:'بخدا من نمیدونم'},
+  {type:'SMS OUT',side:'OUT',text:'یه قرار بزاریم توضیح میدم بهت نگران نباش'},
+  {type:'SMS OUT',side:'OUT',text:'نه بابا خوابم میاد'},
+  {type:'SMS OUT',side:'OUT',text:'ببین آدرس اون دکتر رو هم برام بفرس'},
+  {type:'SMS OUT',side:'OUT',text:'تو دیدی اونو مراسم بود'},
+  {type:'SMS OUT',side:'OUT',text:'ارشان اونجا بود'},
+  {type:'SMS OUT',side:'OUT',text:'باشه فردا میبینمت'},
+  {type:'SMS IN',side:'IN',text:'امیر می‌دونه'},
+  {type:'SMS IN',side:'IN',text:'نه بابا رفته بودیم خرید'},
+  {type:'SMS IN',side:'IN',text:'راستی از وحشیا چخبر'},
+  {type:'SMS IN',side:'IN',text:'😂😂😂😂'},
+  {type:'SMS IN',side:'IN',text:'ببین نگفتم'},
+  {type:'SMS IN',side:'IN',text:'من رسیدم کجایی'},
+  {type:'SMS IN',side:'IN',text:'فعلا بهش زنگ نزن به منم پیام نده زنگ میزنم خودم'}
+ ];
+ extraMessages.forEach(ev=>events.splice(Math.floor(Math.random()*(events.length+1)),0,ev));
+ const daySlots=Array.from({length:events.length},(_,i)=>Math.floor(i*6/Math.max(1,events.length-1)));
  const rows=events.map((ev,i)=>{
   const dayOffset=span===1?0:Math.min(span-1,Math.floor(daySlots[i]*(span-1)/6)),date=new Date(startDate.getTime()+dayOffset*86400000),day=date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
   const hour=[8,9,12,14,16,19,21,7,11,13,18,22,0,10,15,20,6,17,23,1][i],minute=(7+i*19)%60,second=(11+i*13)%60,time=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':'+String(second).padStart(2,'0');
@@ -145,7 +162,7 @@ function renderArchive(stage,id){
   const route='<span class="route">'+escapeArchive(sender)+' ('+escapeArchive(senderPhone)+') → '+escapeArchive(receiver)+' ('+escapeArchive(receiverPhone)+')</span>';
   return {sort:day+' '+time,html:'<div class="archive-line"><span class="stamp">['+day+' '+time+']</span><br><span class="event-tag" style="color:'+(ev.side==='CALL'?'#9be7ff':'#baffce')+'">'+escapeArchive(ev.type)+'</span><br>'+route+detail+'</div>'};
  }).sort((x,y)=>x.sort.localeCompare(y.sort));
- stage.innerHTML='<div class="hack-card"><div class="hack-top"><div><span class="hack-kicker">OBSIDIAN // ARCHIVE OUTPUT</span><h2>COMMUNICATION TIMELINE</h2></div><span class="hack-live"><i></i> LOCAL ARCHIVE</span></div><div class="archive-terminal"><div class="archive-head">C:\\OBSIDIAN\\ARCHIVE&gt; render_timeline.exe<br>DATE RANGE: '+escapeArchive(start)+' → '+escapeArchive(end)+'<br>EVENTS: 15 SMS // 5 CALL LOGS</div>'+rows.map(r=>r.html).join('')+'<div class="archive-line" style="color:#baffce">[END OF ARCHIVE] // FRAGMENT STATUS: INCOMPLETE</div></div><div class="archive-warning">FICTIONAL, LOCALLY GENERATED MESSAGES AND CALL EVENTS — NOT RETRIEVED SMS OR OPERATOR RECORDS.</div><div class="hack-footnote">OBSIDIAN // SESSION TERMINATED</div></div>';
+ stage.innerHTML='<div class="hack-card"><div class="hack-top"><div><span class="hack-kicker">OBSIDIAN // ARCHIVE OUTPUT</span><h2>COMMUNICATION TIMELINE</h2></div><span class="hack-live"><i></i> LOCAL ARCHIVE</span></div><div class="archive-terminal"><div class="archive-head">C:\\OBSIDIAN\\ARCHIVE&gt; render_timeline.exe<br>DATE RANGE: '+escapeArchive(start)+' → '+escapeArchive(end)+'<br>EVENTS: '+(events.length-5)+' SMS // 5 CALL LOGS</div>'+rows.map(r=>r.html).join('')+'<div class="archive-line" style="color:#baffce">[END OF ARCHIVE] // FRAGMENT STATUS: INCOMPLETE</div></div><div class="archive-warning">FICTIONAL, LOCALLY GENERATED MESSAGES AND CALL EVENTS — NOT RETRIEVED SMS OR OPERATOR RECORDS.</div><div class="hack-footnote">OBSIDIAN // SESSION TERMINATED</div></div>';
 }
 function escapeArchive(value){return String(value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
 function startHackingSequence(previewGateway=null){
