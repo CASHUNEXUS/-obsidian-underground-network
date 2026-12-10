@@ -163,6 +163,56 @@ function renderArchive(stage,id){
   {type:'SMS IN',side:'IN',text:'من رسیدم کجایی'},
   {type:'SMS IN',side:'IN',text:'فعلا بهش زنگ نزن به منم پیام نده زنگ میزنم خودم'}
  ];
+ const openingMessages=[
+  {type:'SMS OUT',side:'OUT',text:'آی قیز، بیداری؟ امروز چطوری؟'},
+  {type:'SMS IN',side:'IN',text:'سلام قیز، خوبم تو چطوری؟'},
+  {type:'SMS OUT',side:'OUT',text:'منم خوبم، از صبح سرم شلوغ بود.'},
+  {type:'SMS IN',side:'IN',text:'باز از صبح دویدی این ور اون ور؟ 😂'},
+  {type:'SMS OUT',side:'OUT',text:'والا نگو، هنوزم کارام تموم نشده.'},
+  {type:'SMS IN',side:'IN',text:'یه چایی بخور بعد ادامه بده.'},
+  {type:'SMS OUT',side:'OUT',text:'چشم خانوم دکتر 😂 تو چی کار می‌کنی؟'},
+  {type:'SMS IN',side:'IN',text:'خونه‌ام، دارم ناهار درست می‌کنم.'},
+  {type:'SMS OUT',side:'OUT',text:'چی درست می‌کنی؟ بوی غذا تا اینجا اومد انگار.'},
+  {type:'SMS IN',side:'IN',text:'😂😂 قورما سبزی، کاش بودی.'},
+  {type:'SMS OUT',side:'OUT',text:'وای نگو که الان گشنم شد.'},
+  {type:'SMS IN',side:'IN',text:'یاخجی بابا، بیا یه روز مهمون ما.'},
+  {type:'SMS OUT',side:'OUT',text:'قول دادی‌ها، یادم نمی‌ره.'},
+  {type:'SMS IN',side:'IN',text:'قول قول، فقط از قبل خبر بده.'},
+  {type:'SMS OUT',side:'OUT',text:'راستی اون سریالی که می‌گفتی قشنگه؟'},
+  {type:'SMS IN',side:'IN',text:'آره خیلی، دیشب تا دو نصف شب دیدمش.'},
+  {type:'SMS OUT',side:'OUT',text:'پس معلومه خوابت میاد الان 😂'},
+  {type:'SMS IN',side:'IN',text:'نه بابا، قهوه خوردم سرحالم.'},
+  {type:'SMS OUT',side:'OUT',text:'هوا امروز عجب بارونیه، دلم یه پیاده‌روی می‌خواد.'},
+  {type:'SMS IN',side:'IN',text:'اینجا هم بارون میاد، خیلی حال می‌ده.'},
+  {type:'SMS OUT',side:'OUT',text:'یادته پارسال زیر بارون خیس شدیم؟'},
+  {type:'SMS IN',side:'IN',text:'😂😂 تو خودت چتر رو جا گذاشتی.'},
+  {type:'SMS OUT',side:'OUT',text:'من نبودم، باد بردش!'},
+  {type:'SMS IN',side:'IN',text:'آره جون خودت، هله صبر ائله.'},
+  {type:'SMS OUT',side:'OUT',text:'راستی خرید رفتی امروز؟'},
+  {type:'SMS IN',side:'IN',text:'آره، یه کم میوه و چیزای خونه گرفتم.'},
+  {type:'SMS OUT',side:'OUT',text:'از اون شیرینی‌های کوچولو هم بگیر، خیلی خوب بودن.'},
+  {type:'SMS IN',side:'IN',text:'دفعه بعد حتماً، الان یادم نبود.'},
+  {type:'SMS OUT',side:'OUT',text:'اشکال نداره، خودم یه روز می‌خرم میارم.'},
+  {type:'SMS IN',side:'IN',text:'دستت درد نکنه قیز، خیلی لطف می‌کنی.'},
+  {type:'SMS OUT',side:'OUT',text:'قربونت، چه خبر از خواهرت؟'},
+  {type:'SMS IN',side:'IN',text:'خوبه، امروز رفته بود دنبال کاراش.'},
+  {type:'SMS OUT',side:'OUT',text:'خدا رو شکر، سلام منم برسون.'},
+  {type:'SMS IN',side:'IN',text:'حتماً، تو هم سلام برسون.'},
+  {type:'SMS OUT',side:'OUT',text:'امشب خونه‌ای؟ شاید زنگ بزنم گپ بزنیم.'},
+  {type:'SMS IN',side:'IN',text:'آره، بعد شام خوبه.'},
+  {type:'SMS OUT',side:'OUT',text:'پس مزاحمت می‌شم خانوم 😂'},
+  {type:'SMS IN',side:'IN',text:'مزاحم چیه، خوشحال می‌شم.'},
+  {type:'SMS OUT',side:'OUT',text:'فعلاً برو به کارات برس، بعد حرف می‌زنیم.'},
+  {type:'SMS IN',side:'IN',text:'باشه عزیزم، مواظب خودت باش.'}
+ ];
+ const warningOpening=[
+  {type:'SMS OUT',side:'OUT',text:'آی قیز، میگم مراقب باش؛ احتمالا تعقیبت کنن.'},
+  {type:'SMS IN',side:'IN',text:'چی؟ چرا؟ از کجا همچین چیزی فهمیدی؟'},
+  {type:'SMS OUT',side:'OUT',text:'امروز شنیدم درباره رفت‌وآمدت حرف می‌زدن.'},
+  {type:'SMS IN',side:'IN',text:'یعنی ممکنه کسی دنبالم باشه؟'},
+  {type:'SMS OUT',side:'OUT',text:'قطعی نمی‌گم، ولی خواستم زودتر خبرت کنم.'}
+ ];
+ events.unshift(...openingMessages,...warningOpening);
  const seedText=start+'|'+end+'|OBSIDIAN-STORY';
  let timelineSeed=0;for(let k=0;k<seedText.length;k++)timelineSeed=(Math.imul(timelineSeed,31)+seedText.charCodeAt(k))>>>0;
  const randomTimeline=()=>{timelineSeed=(Math.imul(timelineSeed,1664525)+1013904223)>>>0;return timelineSeed/4294967296;};
