@@ -281,7 +281,7 @@ function renderArchive(stage,id){
  // Days 4–8 remain silent; low-key questions begin around day 9.
  for(let i=60;i<68;i++){const day=8+Math.floor((i-60)/4),t=[[10,14],[10,29],[13,6],[13,22],[18,11],[18,26],[20,3],[20,17]][i-60];putSlot(i,day,t[0],t[1]);}
  // The explicit warning lands about a week after the friendly stretch.
- for(let i=68;i<73;i++){const t=[[9,7],[9,19],[9,42],[10,3],[10,18]][i-68];putSlot(i,9,t[0],t[1]);}
+ for(let i=68;i<73;i++){const t=[[21,7],[21,19],[21,42],[22,3],[22,18]][i-68];putSlot(i,9,t[0],t[1]);}
  // Keep the remaining plot after the warning so nothing jumps ahead of it.
  for(let i=73;i<schedule.length;i++)schedule[i]={dayOffset:Math.max(Math.min(10,span-1),schedule[i].dayOffset),minuteOfDay:schedule[i].minuteOfDay};
  const rows=events.map((ev,i)=>{
