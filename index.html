@@ -43,7 +43,13 @@ main{position:relative;z-index:2;max-width:1180px;margin:auto;padding:28px 28px 
 .hack-footnote{margin-top:18px;padding-top:13px;border-top:1px solid #164329;text-align:center;color:#4e9666;font-size:9px;letter-spacing:.16em}
 .hack-complete{text-align:center;padding:42px 18px}.hack-success-mark{width:64px;height:64px;border:1px solid #19ff70;border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;color:#19ff70;font-size:34px;box-shadow:0 0 28px rgba(25,255,112,.25)}
 .hack-complete p{color:#7fbd91;font-size:10px;letter-spacing:.12em;margin:18px 0}.hack-final-line{display:inline-block;border:1px solid #176b37;padding:12px 18px;color:#8dffad;font:10px Orbitron,monospace;letter-spacing:.15em;margin-top:12px}
-@media(max-width:600px){.hack-top{align-items:flex-start;flex-direction:column}.hack-terminal{height:190px}.terminal-head{font-size:8px}}</style>
+@media(max-width:600px){.hack-top{align-items:flex-start;flex-direction:column}.hack-terminal{height:190px}.terminal-head{font-size:8px}}
+#nexus-next-stage.is-running{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:clamp(14px,3vw,36px)!important;border:0!important;background:rgba(0,0,0,.82)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);overflow-y:auto;animation:obsidianModalIn .28s ease}
+#nexus-next-stage.is-running .hack-card{width:min(920px,100%);max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 0 70px rgba(0,255,90,.18),0 25px 100px rgba(0,0,0,.8);animation:obsidianCardIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes obsidianModalIn{from{opacity:0}to{opacity:1}}
+@keyframes obsidianCardIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){#nexus-next-stage.is-running{padding:10px!important}#nexus-next-stage.is-running .hack-card{max-height:calc(100vh - 20px);padding:17px 14px}}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">const nexusParams=new URLSearchParams(location.search);if(nexusParams.get('nexus')==='approved'){const stage=document.getElementById('nexus-next-stage');stage.style.display='block';stage.classList.add('active');setTimeout(()=>stage.scrollIntoView({behavior:'smooth',block:'center'}),350);}
 </script>
 </head>
@@ -93,6 +99,7 @@ function startHackingSequence(previewGateway=null){
  if(!preview&&p.get('nexus')!=='approved')return;
  const selectedGateway=preview?previewGateway:(p.get('gateway')||'ir');
  const duration=Math.max(1,Math.min(60,Number(preview?document.getElementById(selectedGateway+'-duration')?.value:p.get('duration'))||1)),gateway=selectedGateway.toUpperCase(),stage=document.getElementById('nexus-next-stage');
+ stage.classList.add('is-running');
  document.querySelectorAll('.qr-display').forEach(el=>{el.style.display='none';});
  stage.style.display='block';stage.classList.add('active');const total=duration*60000,deadline=Date.now()+total;
  const snippets=['0x7F :: ROUTE TRACE INITIALIZED','BYPASS_LAYER_03 // RESPONSE 200','AES-256 SESSION KEY ROTATED','PACKET_STREAM :: 01010110 10100101','FIREWALL_NODE :: HANDSHAKE ACCEPTED','DECRYPT_BUFFER // SYNC COMPLETE','ROUTE_MASK :: 0x'+Math.floor(Math.random()*65535).toString(16).toUpperCase(),'AUTH_CHANNEL :: STABLE','OBSIDIAN CORE // VERIFYING'];
