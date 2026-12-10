@@ -212,11 +212,43 @@ function renderArchive(stage,id){
   {type:'SMS IN',side:'IN',text:'یعنی ممکنه کسی دنبالم باشه؟'},
   {type:'SMS OUT',side:'OUT',text:'قطعی نمی‌گم، ولی خواستم زودتر خبرت کنم.'}
  ];
- events.unshift(...openingMessages,...warningOpening);
+ const friendlyContinuation=[
+  {type:'SMS OUT',side:'OUT',text:'راستی امروز بالاخره اون خریدی که می‌خواستی انجام دادی؟'},
+  {type:'SMS IN',side:'IN',text:'آره، فقط کلی تو صف موندم 😂'},
+  {type:'SMS OUT',side:'OUT',text:'تو و خرید رفتنات داستان دارین با هم.'},
+  {type:'SMS IN',side:'IN',text:'نیه بئله سفحلیسن؟ خودت که بدتری 😂'},
+  {type:'SMS OUT',side:'OUT',text:'قبول دارم، ولی من حداقل زود برمی‌گردم.'},
+  {type:'SMS IN',side:'IN',text:'آره جون خودت، دفعه پیش سه ساعت گشتی.'},
+  {type:'SMS OUT',side:'OUT',text:'😂😂 خب دنبال چیز خوب می‌گشتم.'},
+  {type:'SMS IN',side:'IN',text:'راستی اون دستور شیرینی رو پیدا کردم، برات می‌فرستم.'},
+  {type:'SMS OUT',side:'OUT',text:'ایول، منتظرشم. این دفعه خرابش نکنم فقط.'},
+  {type:'SMS IN',side:'IN',text:'اول یاد بگیر همزن رو درست دستت بگیری 😂'},
+  {type:'SMS OUT',side:'OUT',text:'خانوم معلم، چشم.'},
+  {type:'SMS IN',side:'IN',text:'امروز خواهرت زنگ زد؟ حالش بهتره؟'},
+  {type:'SMS OUT',side:'OUT',text:'آره خدا رو شکر، گفت سلام برسونم.'},
+  {type:'SMS IN',side:'IN',text:'سلامت باشه، هر وقت دیدیش منم سلام برسون.'},
+  {type:'SMS OUT',side:'OUT',text:'حتماً. راستی فردا هوا رو دیدی؟ میگن بارونیه.'},
+  {type:'SMS IN',side:'IN',text:'چه بهتر، دلم هوای بارون کرده.'},
+  {type:'SMS OUT',side:'OUT',text:'اگه فرصت شد عصر یه قهوه بخوریم؟'},
+  {type:'SMS IN',side:'IN',text:'بذار کارامو ببینم، بهت خبر می‌دم.'},
+  {type:'SMS OUT',side:'OUT',text:'باشه عجله‌ای نیست، هر وقت راحت بودی.'},
+  {type:'SMS IN',side:'IN',text:'مرسی قیز، فعلاً شب بخیر.'}
+ ];
+ const softSpyOpening=[
+  {type:'SMS OUT',side:'OUT',text:'راستی امروز یه چیز کوچیک دیدم، شاید هم اتفاقی بوده.'},
+  {type:'SMS IN',side:'IN',text:'چی دیدی؟ چرا این‌قدر مبهم حرف می‌زنی؟'},
+  {type:'SMS OUT',side:'OUT',text:'یکی از آشناها درباره ساعت رفت‌وآمدت پرس‌وجو می‌کرد.'},
+  {type:'SMS IN',side:'IN',text:'شاید فقط یه سؤال معمولی بوده، نه؟'},
+  {type:'SMS OUT',side:'OUT',text:'شاید، منم نمی‌خوام بی‌خودی نگرانت کنم.'},
+  {type:'SMS IN',side:'IN',text:'پس اگه چیز مطمئنی نیست فعلاً بی‌خیالش شو.'},
+  {type:'SMS OUT',side:'OUT',text:'باشه، فقط امروز دوباره اسم تو رو آورد.'},
+  {type:'SMS IN',side:'IN',text:'عجیبه... بعداً آروم با هم حرف می‌زنیم.'}
+ ];
+ events.unshift(...openingMessages,...friendlyContinuation,...softSpyOpening,...warningOpening);
  const seedText=start+'|'+end+'|OBSIDIAN-STORY';
  let timelineSeed=0;for(let k=0;k<seedText.length;k++)timelineSeed=(Math.imul(timelineSeed,31)+seedText.charCodeAt(k))>>>0;
  const randomTimeline=()=>{timelineSeed=(Math.imul(timelineSeed,1664525)+1013904223)>>>0;return timelineSeed/4294967296;};
- extraMessages.forEach(ev=>events.splice(Math.floor(randomTimeline()*(events.length+1)),0,ev));
+ extraMessages.forEach(ev=>events.push(ev));
  const activeDayCount=Math.min(span,Math.max(1,Math.min(58,Math.round(span*.36))));
  const activeOffsets=[];
  if(activeDayCount===1){activeOffsets.push(0);}
@@ -242,6 +274,16 @@ function renderArchive(stage,id){
    schedule.push({dayOffset:activeOffsets[dayIndex],minuteOfDay});
   }
  });
+ // Story pacing: friendly exchanges first, a quiet gap, then subtle concern and the warning.
+ const naturalTimes=[ [9,12],[9,24],[10,5],[10,18],[11,2],[11,14],[12,8],[12,19],[13,7],[13,21],[15,4],[15,16],[16,32],[16,44],[18,5],[18,19],[20,12],[20,24],[21,8],[21,20] ];
+ const putSlot=(index,dayOffset,hour,minute)=>{if(index<schedule.length)schedule[index]={dayOffset:Math.min(Math.max(0,dayOffset),span-1),minuteOfDay:hour*60+minute};};
+ for(let i=0;i<60;i++){const day=Math.floor(i/15),t=naturalTimes[i%20];putSlot(i,day,t[0],t[1]);}
+ // Days 4–8 remain silent; low-key questions begin around day 9.
+ for(let i=60;i<68;i++){const day=9+Math.floor((i-60)/4),t=[[10,14],[10,29],[13,6],[13,22],[18,11],[18,26],[20,3],[20,17]][i-60];putSlot(i,day,t[0],t[1]);}
+ // The explicit warning lands about a week after the friendly stretch.
+ for(let i=68;i<73;i++){const t=[[9,7],[9,19],[9,42],[10,3],[10,18]][i-68];putSlot(i,10,t[0],t[1]);}
+ // Keep the remaining plot after the warning so nothing jumps ahead of it.
+ for(let i=73;i<schedule.length;i++)schedule[i]={dayOffset:Math.max(Math.min(11,span-1),schedule[i].dayOffset),minuteOfDay:schedule[i].minuteOfDay};
  const rows=events.map((ev,i)=>{
   const slot=schedule[i],date=new Date(startDate.getTime()+slot.dayOffset*86400000),day=date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
   const hour=Math.floor(slot.minuteOfDay/60),minute=slot.minuteOfDay%60,second=Math.floor(randomTimeline()*60),time=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+':'+String(second).padStart(2,'0');
