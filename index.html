@@ -186,10 +186,9 @@ function renderArchive(stage,id){
  const schedule=[];
  const startHours=[7,8,9,10,12,13,14,16,17,18,19,20,21,22,23,0,1,2];
  dailyCounts.forEach((count,dayIndex)=>{
-  let minuteOfDay=startHours[Math.floor(randomTimeline()*startHours.length)]*60+Math.floor(randomTimeline()*36);
+  let minuteOfDay=Math.min(startHours[Math.floor(randomTimeline()*startHours.length)]*60+Math.floor(randomTimeline()*36),1439-Math.max(0,count-1)*15);
   for(let n=0;n<count;n++){
    if(n>0)minuteOfDay+=2+Math.floor(randomTimeline()*14);
-   if(minuteOfDay>=1440)minuteOfDay=1430-Math.floor(randomTimeline()*20);
    schedule.push({dayOffset:activeOffsets[dayIndex],minuteOfDay});
   }
  });
