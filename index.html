@@ -136,54 +136,89 @@ function simulate(id){
  new QRCode(document.getElementById('qr-'+id),{text:JSON.stringify(payload),width:196,height:196,colorDark:'#071018',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
 }
 function renderArchive(stage,id){
+ const defaultFrom=document.getElementById(id+'-date-from'),defaultTo=document.getElementById(id+'-date-to');
+ if(defaultFrom&&!defaultFrom.value)defaultFrom.value='2026-05-22';
+ if(defaultTo&&!defaultTo.value)defaultTo.value='2026-10-11';
  const from=document.getElementById(id+'-from-name').value.trim()||'ORIGIN_NODE',to=document.getElementById(id+'-to-name').value.trim()||'DESTINATION_NODE',fromPhone=document.getElementById(id+'-from-phone').value.trim()||'UNKNOWN',toPhone=document.getElementById(id+'-to-phone').value.trim()||'UNKNOWN',start=document.getElementById(id+'-date-from').value,end=document.getElementById(id+'-date-to').value;
  if(!start||!end||start>end){stage.innerHTML='<div class="archive-terminal">DATE ERROR // CHECK THE SELECTED RANGE</div>';return;}
  const parseDate=value=>{const [y,m,d]=value.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));};
  const startDate=parseDate(start),endDate=parseDate(end),span=Math.max(1,Math.round((endDate-startDate)/86400000)+1);
  const events=[
-  {type:'SMS OUT',side:'OUT',text:'امروز دیدمت. فکر نمی‌کردم هنوز باهاش باشی.'},
-  {type:'SMS IN',side:'IN',text:'قرار نبود چیزی بگی.'},
+  {type:'SMS OUT',side:'OUT',text:'دیشب حرفامون نصفه موند. امروز فرصت داری؟'},
+  {type:'SMS IN',side:'IN',text:'آره، ولی ترجیح می‌دم تلفنی حرف بزنیم.'},
+  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'04:18',text:'تماس خروجی برقرار شد'},
+  {type:'SMS IN',side:'IN',text:'حرفی که زدی هنوز تو ذهنمه.'},
+  {type:'SMS OUT',side:'OUT',text:'منم از دیشب دارم بهش فکر می‌کنم.'},
+  {type:'SMS IN',side:'IN',text:'فقط نمی‌خوام ارشان وسط این ماجرا اذیت بشه.'},
+  {type:'SMS OUT',side:'OUT',text:'حق داری. اول باید به فکر آرامش اون بچه باشیم.'},
   {type:'MISSED CALL',side:'CALL',direction:'IN',duration:'',text:'تماس ورودی بدون پاسخ'},
-  {type:'SMS OUT',side:'OUT',text:'من چیزی نگفتم. ولی فکر کنم خودش داره شک می‌کنه.'},
-  {type:'SMS IN',side:'IN',text:'پس چرا دیشب دوباره زنگ زدی؟'},
-  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'02:43',text:'تماس خروجی برقرار شد'},
-  {type:'SMS OUT',side:'OUT',text:'باید مطمئن می‌شدم همه‌چیز سر جاشه.'},
-  {type:'SMS IN',side:'IN',text:'دیگه این کار رو نکن.'},
-  {type:'SMS OUT',side:'OUT',text:'اون بهت چیزی گفته؟'},
-  {type:'CALL IN',side:'CALL',direction:'IN',duration:'01:18',text:'تماس ورودی برقرار شد'},
-  {type:'SMS IN',side:'IN',text:'فقط پرسید چرا این‌قدر تماس می‌گیریم.'},
-  {type:'SMS OUT',side:'OUT',text:'جوابش رو چی دادی؟'},
+  {type:'SMS IN',side:'IN',text:'از امیر چیزی فهمیدی؟'},
+  {type:'SMS OUT',side:'OUT',text:'فعلاً فقط می‌دونم این روزها خیلی درگیره.'},
+  {type:'SMS IN',side:'IN',text:'می‌خوام بدونم چه چیزهایی درباره وضعیتش می‌دونی.'},
+  {type:'SMS OUT',side:'OUT',text:'هرچی می‌دونم بهت می‌گم، ولی باید مراقب حرف‌هامون باشیم.'},
+  {type:'CALL IN',side:'CALL',direction:'IN',duration:'02:36',text:'تماس ورودی برقرار شد'},
+  {type:'SMS IN',side:'IN',text:'موضوع نفقه رو هم می‌خوام جدی پیگیری کنم.'},
+  {type:'SMS OUT',side:'OUT',text:'برای حق خودت و ارشان از راه قانونی اقدام کن.'},
+  {type:'SMS IN',side:'IN',text:'اگه امیر باز هم زیر بار مسئولیت نره چی؟'},
+  {type:'SMS OUT',side:'OUT',text:'اون‌وقت باید وکیل راه درستش رو بهت بگه.'},
+  {type:'SMS IN',side:'IN',text:'من فقط می‌خوام این وضعیت تموم بشه.'},
+  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'06:11',text:'تماس خروجی برقرار شد'},
+  {type:'SMS OUT',side:'OUT',text:'بعد از حرف زدن باهات، یه کم آروم‌تر شدم.'},
+  {type:'SMS IN',side:'IN',text:'قین‌خاتون، یه چیزی هست که هنوز بهت نگفتم.'},
+  {type:'SMS OUT',side:'OUT',text:'چی شده آی قیز؟'},
+  {type:'SMS IN',side:'IN',text:'من فقط دنبال نفقه نیستم. می‌خوام امیر تاوان کارهاشو بده.'},
+  {type:'SMS OUT',side:'OUT',text:'منظورت از تاوان چیه؟'},
+  {type:'SMS IN',side:'IN',text:'می‌خوام کارش به زندان بکشه.'},
+  {type:'SMS OUT',side:'OUT',text:'این حرف خیلی سنگینه. باید بدونی چه عواقبی داره.'},
+  {type:'SMS IN',side:'IN',text:'خودم می‌دونم. برای همین ازت درباره امیر سؤال می‌کنم.'},
+  {type:'SMS OUT',side:'OUT',text:'من اطلاعاتی رو که مطمئنم بهت می‌گم؛ نه حدس و شایعه.'},
   {type:'MISSED CALL',side:'CALL',direction:'OUT',duration:'',text:'تماس خروجی بی‌پاسخ'},
-  {type:'SMS IN',side:'IN',text:'گفتم اشتباه گرفته.'},
-  {type:'SMS OUT',side:'OUT',text:'فکر کنم یکی داره تعقیبم می‌کنه.'},
-  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'04:06',text:'تماس خروجی برقرار شد'},
-  {type:'SMS IN',side:'IN',text:'از کجا فهمیدی؟'},
-  {type:'SMS OUT',side:'OUT',text:'سه بار همون ماشین رو دیدم.'},
-  {type:'SMS IN',side:'IN',text:'فعلاً هیچ‌جا نرو و به کسی چیزی نگو.'},
-  {type:'SMS OUT',side:'OUT',text:'باید چند روز ناپدید بشم.'}
+  {type:'SMS IN',side:'IN',text:'فقط می‌خوام بدونم این روزها کجاها سر می‌زنه و با کیا در ارتباطه.'},
+  {type:'SMS OUT',side:'OUT',text:'درباره زندگی و رفت‌وآمدش چیزی رو نباید از روی حدس قطعی بدونیم.'},
+  {type:'SMS IN',side:'IN',text:'باشه، پس هرچی واقعاً می‌دونی برام تعریف کن.'},
+  {type:'SMS OUT',side:'OUT',text:'قبل از هر تصمیمی با وکیل مشورت کن. پای آینده ارشان هم وسطه.'},
+  {type:'CALL IN',side:'CALL',direction:'IN',duration:'03:52',text:'تماس ورودی برقرار شد'},
+  {type:'SMS IN',side:'IN',text:'امروز دوباره بحث نفقه رو پیش کشیدم، جواب روشنی نداد.'},
+  {type:'SMS OUT',side:'OUT',text:'این گفت‌وگوها رو همون‌طور که واقعاً اتفاق افتاده نگه دار.'},
+  {type:'SMS IN',side:'IN',text:'گاهی حس می‌کنم دیگه هیچ راهی نمونده.'},
+  {type:'SMS OUT',side:'OUT',text:'راه قانونی هست. عجله نکن و چیزی رو از خودت نساز.'},
+  {type:'SMS IN',side:'IN',text:'می‌ترسم اگه کوتاه بیام، حق ارشان هم ضایع بشه.'},
+  {type:'SMS OUT',side:'OUT',text:'حق ارشان مهمه؛ همین باعث می‌شه باید حساب‌شده و درست پیش بری.'},
+  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'01:47',text:'تماس خروجی برقرار شد'},
+  {type:'SMS IN',side:'IN',text:'با وکیل صحبت کردم. گفت باید مدارک واقعی رو بررسی کنه.'},
+  {type:'SMS OUT',side:'OUT',text:'خوبه. تصمیم مهم رو با مشورت متخصص بگیر.'},
+  {type:'SMS IN',side:'IN',text:'هنوز ازت دلخورم که اولش مخالفت کردی.'},
+  {type:'SMS OUT',side:'OUT',text:'مخالفت نکردم؛ نمی‌خوام کاری کنی که بعداً به ضررت تموم بشه.'},
+  {type:'MISSED CALL',side:'CALL',direction:'IN',duration:'',text:'تماس ورودی بدون پاسخ'},
+  {type:'SMS IN',side:'IN',text:'امیر امروز درباره جدایی حرف زد.'},
+  {type:'SMS OUT',side:'OUT',text:'پس بهتره همه‌چیز از این به بعد روشن و رسمی پیش بره.'},
+  {type:'SMS IN',side:'IN',text:'نفقه ارشان رو هم می‌خوام از مسیر قانونی مطالبه کنم.'},
+  {type:'SMS OUT',side:'OUT',text:'این حق رو از طریق وکیلت پیگیری کن.'},
+  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'05:09',text:'تماس خروجی برقرار شد'},
+  {type:'SMS IN',side:'IN',text:'یه وقت فکر نکنی از تصمیمم منصرف شدم.'},
+  {type:'SMS OUT',side:'OUT',text:'فقط امیدوارم تصمیمی بگیری که بعداً پشیمونی نداشته باشه.'},
+  {type:'SMS IN',side:'IN',text:'بعضی حرف‌ها بین خودمون می‌مونه، قین‌خاتون.'},
+  {type:'SMS OUT',side:'OUT',text:'دوستی‌مون سر جاشه، ولی من وارد حرف یا مدرک ساختگی نمی‌شم.'},
+  {type:'CALL IN',side:'CALL',direction:'IN',duration:'00:58',text:'تماس ورودی برقرار شد'},
+  {type:'SMS IN',side:'IN',text:'باشه. فعلاً فقط می‌خوام بدونم قدم بعدی قانونی چیه.'},
+  {type:'SMS OUT',side:'OUT',text:'همون چیزی که وکیل گفته؛ با واقعیت جلو برو.'},
+  {type:'SMS IN',side:'IN',text:'ارشان امروز پرسید چرا باباش خونه نیست.'},
+  {type:'SMS OUT',side:'OUT',text:'بهش اطمینان بده که تقصیر اون نیست.'},
+  {type:'SMS IN',side:'IN',text:'کاش این ماجرا زودتر تموم بشه.'},
+  {type:'CALL OUT',side:'CALL',direction:'OUT',duration:'02:14',text:'تماس خروجی برقرار شد'},
+  {type:'SMS OUT',side:'OUT',text:'هر وقت خواستی حرف بزنی من هستم؛ فقط نذار عصبانیت تصمیم‌هاتو بگیره.'},
+  {type:'SMS IN',side:'IN',text:'ممنونم. فعلاً باید به فکر خودم و ارشان باشم.'}
  ];
- const storyMessages=[{"type":"SMS OUT","side":"OUT","text":"آی قیز، بیداری؟"},{"type":"SMS IN","side":"IN","text":"آره، چی شده این وقت شب؟"},{"type":"SMS OUT","side":"OUT","text":"یه چیزی شنیدم، گفتم بهت خبر بدم."},{"type":"SMS IN","side":"IN","text":"نیه؟ چی شنیدی؟"},{"type":"SMS OUT","side":"OUT","text":"امروز شوهرت با چند نفر جلسه داشت."},{"type":"SMS IN","side":"IN","text":"باز چه نقشه‌ای کشیده؟"},{"type":"SMS OUT","side":"OUT","text":"یاخجی بابا، قورخما، هنوز چیزی معلوم نیست."},{"type":"SMS IN","side":"IN","text":"تو بگو، من خودم قضاوت می‌کنم."},{"type":"SMS OUT","side":"OUT","text":"اسم تو هم وسط حرفاشون بود."},{"type":"SMS IN","side":"IN","text":"وای خدا، باز شروع کرد؟"},{"type":"SMS OUT","side":"OUT","text":"گفت باید رفت‌وآمدتو زیر نظر بگیرن."},{"type":"SMS IN","side":"IN","text":"نیه بئله سفحلیسن؟ چرا زودتر نگفتی؟"},{"type":"SMS OUT","side":"OUT","text":"تازه فهمیدم، عجله نکن."},{"type":"SMS IN","side":"IN","text":"یعنی ممکنه کسی دنبالم باشه؟"},{"type":"SMS OUT","side":"OUT","text":"احتمال داره، حواست جمع باشه."},{"type":"SMS IN","side":"IN","text":"من که کاری نکردم."},{"type":"SMS OUT","side":"OUT","text":"من چیزی نمی‌گم، فقط مراقب باش."},{"type":"SMS IN","side":"IN","text":"آی خدا، این مرد دست از سرم برنمی‌داره."},{"type":"SMS OUT","side":"OUT","text":"هله صبر ائله، ببینیم چی می‌شه."},{"type":"SMS IN","side":"IN","text":"تو از کجا این چیزا رو می‌فهمی؟"},{"type":"SMS OUT","side":"OUT","text":"فعلاً نپرس، بعداً می‌گم."},{"type":"SMS IN","side":"IN","text":"باشه، ولی من خیلی نگرانم."},{"type":"SMS OUT","side":"OUT","text":"نگران اولما، من هستم."},{"type":"SMS IN","side":"IN","text":"امروز بازم دیر اومد خونه."},{"type":"SMS OUT","side":"OUT","text":"می‌دونم، یه جای دیگه بوده."},{"type":"SMS IN","side":"IN","text":"کجا؟"},{"type":"SMS OUT","side":"OUT","text":"فعلاً نمی‌تونم بگم."},{"type":"SMS IN","side":"IN","text":"آخه نیه؟ من باید بدونم."},{"type":"SMS OUT","side":"OUT","text":"آی قیز، آروم باش."},{"type":"SMS IN","side":"IN","text":"من دیگه طاقت ندارم."},{"type":"SMS OUT","side":"OUT","text":"امروز ازت پرسیده کجا رفتی؟"},{"type":"SMS IN","side":"IN","text":"آره، چند بار."},{"type":"SMS OUT","side":"OUT","text":"جوابش چی دادی؟"},{"type":"SMS IN","side":"IN","text":"گفتم رفته بودم خرید."},{"type":"SMS OUT","side":"OUT","text":"یاخجی، همون جوابو نگه دار."},{"type":"SMS IN","side":"IN","text":"فکر می‌کنی باور کرده؟"},{"type":"SMS OUT","side":"OUT","text":"معلوم نیست، خیلی مشکوکه."},{"type":"SMS IN","side":"IN","text":"من از این وضعیت خسته شدم."},{"type":"SMS OUT","side":"OUT","text":"یه کم صبر کن، همه‌چی رو بهت می‌گم."},{"type":"SMS IN","side":"IN","text":"باشه، فقط تنهام نذار."},{"type":"SMS OUT","side":"OUT","text":"تنهام نمی‌ذارم، نگران نباش."},{"type":"SMS IN","side":"IN","text":"امروز یه ماشین چند بار از کنارم رد شد."},{"type":"SMS OUT","side":"OUT","text":"چه ماشینی؟"},{"type":"SMS IN","side":"IN","text":"یه ماشین تیره، نمی‌دونم چی بود."},{"type":"SMS OUT","side":"OUT","text":"شاید همون آدمایی باشن که حرفشونو شنیدم."},{"type":"SMS IN","side":"IN","text":"وای، یعنی واقعاً منو زیر نظر دارن؟"},{"type":"SMS OUT","side":"OUT","text":"قورخما، هنوز مطمئن نیستیم."},{"type":"SMS IN","side":"IN","text":"من دیگه بیرون نمی‌رم."},{"type":"SMS OUT","side":"OUT","text":"این‌جوری هم نکن، عادی رفتار کن."},{"type":"SMS IN","side":"IN","text":"نیه؟ مگه می‌شه عادی باشم؟"},{"type":"SMS OUT","side":"OUT","text":"فقط چیزی به شوهرت نگو."},{"type":"SMS IN","side":"IN","text":"باشه، حرفی نمی‌زنم."},{"type":"SMS OUT","side":"OUT","text":"امروز دوباره با اون مرد تماس گرفت."},{"type":"SMS IN","side":"IN","text":"کدوم مرد؟"},{"type":"SMS OUT","side":"OUT","text":"همونی که قبلاً گفتم."},{"type":"SMS IN","side":"IN","text":"آخ، باز همون؟"},{"type":"SMS OUT","side":"OUT","text":"آره، خیلی طولانی حرف زدن."},{"type":"SMS IN","side":"IN","text":"درباره من بود؟"},{"type":"SMS OUT","side":"OUT","text":"بیشترش رو نشنیدم."},{"type":"SMS IN","side":"IN","text":"ای وای، من چی کار کنم؟"},{"type":"SMS OUT","side":"OUT","text":"فعلاً هیچی، فقط صبر کن."},{"type":"SMS IN","side":"IN","text":"تو هم مراقب خودت باش."},{"type":"SMS OUT","side":"OUT","text":"من حواسم هست، سنین نگران اولما."},{"type":"SMS IN","side":"IN","text":"اگه چیزی فهمیدی زود بهم بگو."},{"type":"SMS OUT","side":"OUT","text":"حتماً، قول می‌دم."},{"type":"SMS IN","side":"IN","text":"امروز یه حرف عجیب بهم زد."},{"type":"SMS OUT","side":"OUT","text":"چی گفت؟"},{"type":"SMS IN","side":"IN","text":"گفت به‌زودی همه‌چی معلوم می‌شه."},{"type":"SMS OUT","side":"OUT","text":"هه، این حرفش مشکوکه."},{"type":"SMS IN","side":"IN","text":"منم همین فکر رو کردم."},{"type":"SMS OUT","side":"OUT","text":"شاید می‌خواد ازت اعتراف بگیره."},{"type":"SMS IN","side":"IN","text":"اعتراف به چی؟"},{"type":"SMS OUT","side":"OUT","text":"نمی‌دونم، ولی حواست باشه."},{"type":"SMS IN","side":"IN","text":"باشه، دیگه چیزی نمی‌گم."},{"type":"SMS OUT","side":"OUT","text":"آفرین، ساکت بمون فعلاً."},{"type":"SMS IN","side":"IN","text":"آی قیز، یه چیزی بپرسم؟"},{"type":"SMS OUT","side":"OUT","text":"بپرس."},{"type":"SMS IN","side":"IN","text":"تو واقعاً طرف منی؟"},{"type":"SMS OUT","side":"OUT","text":"معلومه، من خیرتو می‌خوام."},{"type":"SMS IN","side":"IN","text":"پس چرا بعضی وقتا جوابمو نمی‌دی؟"},{"type":"SMS OUT","side":"OUT","text":"چون ممکنه کسی گوشیمو ببینه."},{"type":"SMS IN","side":"IN","text":"وای، راست می‌گی."},{"type":"SMS OUT","side":"OUT","text":"پیام‌هاتو هم مراقب باش."},{"type":"SMS IN","side":"IN","text":"باشه، حواسم هست."},{"type":"SMS OUT","side":"OUT","text":"امشب دیگه چیزی نگو."},{"type":"SMS IN","side":"IN","text":"باشه، شب بخیر."},{"type":"SMS OUT","side":"OUT","text":"گئجه‌ن خیر، آی قیز."},{"type":"SMS IN","side":"IN","text":"تو هم شب بخیر."},{"type":"SMS OUT","side":"OUT","text":"فردا یه خبر مهم دارم."},{"type":"SMS IN","side":"IN","text":"چه خبری؟"},{"type":"SMS OUT","side":"OUT","text":"فردا می‌گم، الان نه."},{"type":"SMS IN","side":"IN","text":"باشه، ولی منو منتظر نذار."},{"type":"SMS OUT","side":"OUT","text":"هله صبر ائله."},{"type":"SMS IN","side":"IN","text":"چشم."},{"type":"SMS OUT","side":"OUT","text":"راستی، امروز کسی ازت آدرس پرسید؟"},{"type":"SMS IN","side":"IN","text":"آره، یه مرد غریبه."},{"type":"SMS OUT","side":"OUT","text":"چی گفت؟"},{"type":"SMS IN","side":"IN","text":"گفت دنبال یه آدرس می‌گرده."},{"type":"SMS OUT","side":"OUT","text":"عجیب شد، بعداً درباره‌ش حرف می‌زنیم."},{"type":"SMS IN","side":"IN","text":"باشه، فقط زود خبرم کن."}];
- const addedCalls=[{type:'MISSED CALL',side:'CALL',direction:'IN',duration:'',text:'تماس ورودی بدون پاسخ'},{type:'CALL IN',side:'CALL',direction:'IN',duration:'00:46',text:'تماس ورودی برقرار شد'},{type:'CALL OUT',side:'CALL',direction:'OUT',duration:'03:12',text:'تماس خروجی برقرار شد'},{type:'MISSED CALL',side:'CALL',direction:'OUT',duration:'',text:'تماس خروجی بی‌پاسخ'},{type:'CALL IN',side:'CALL',direction:'IN',duration:'01:09',text:'تماس ورودی برقرار شد'},{type:'CALL OUT',side:'CALL',direction:'OUT',duration:'05:21',text:'تماس خروجی برقرار شد'},{type:'MISSED CALL',side:'CALL',direction:'IN',duration:'',text:'تماس ورودی بدون پاسخ'},{type:'CALL OUT',side:'CALL',direction:'OUT',duration:'00:34',text:'تماس خروجی برقرار شد'}];
- events.push(...storyMessages,...addedCalls);
- const moreStoryMessages=[{"type":"SMS OUT","side":"OUT","text":"از صبح می‌خوام بهت زنگ بزنم، فرصت نشد."},{"type":"SMS IN","side":"IN","text":"منم منتظر بودم، چی شده؟"},{"type":"SMS OUT","side":"OUT","text":"امروز حالش اصلاً عادی نبود."},{"type":"SMS IN","side":"IN","text":"باز از چیزی بو برده؟"},{"type":"SMS OUT","side":"OUT","text":"سر میز شام مدام به گوشی نگاه می‌کرد."},{"type":"SMS IN","side":"IN","text":"شاید منتظر تماس کسی بوده."},{"type":"SMS OUT","side":"OUT","text":"وقتی اسم تو اومد، بحث رو عوض کرد."},{"type":"SMS IN","side":"IN","text":"یعنی فهمیده ما با هم حرف می‌زنیم؟"},{"type":"SMS OUT","side":"OUT","text":"نه، چیزی نگفتم که شک کنه."},{"type":"SMS IN","side":"IN","text":"یاخجی، همین‌طوری آروم پیش برو."},{"type":"SMS OUT","side":"OUT","text":"امروز ازم پرسید تو رو دیده‌ام یا نه."},{"type":"SMS IN","side":"IN","text":"چی جواب دادی؟"},{"type":"SMS OUT","side":"OUT","text":"گفتم چند وقته ندیدمت."},{"type":"SMS IN","side":"IN","text":"خوبه، فعلاً همینو بگو."},{"type":"SMS OUT","side":"OUT","text":"ولی از نگاهش خوشم نیومد."},{"type":"SMS IN","side":"IN","text":"منم حس خوبی ندارم."},{"type":"SMS OUT","side":"OUT","text":"یه حرفی زد که هنوز تو ذهنمه."},{"type":"SMS IN","side":"IN","text":"چی گفت؟"},{"type":"SMS OUT","side":"OUT","text":"گفت بعضی آدما فکر می‌کنن همه‌چی رو می‌دونن."},{"type":"SMS IN","side":"IN","text":"منظورش من بودم، مطمئنم."},{"type":"SMS OUT","side":"OUT","text":"شاید فقط می‌خواسته واکنشتو ببینه."},{"type":"SMS IN","side":"IN","text":"منم خودمو زدم به اون راه."},{"type":"SMS OUT","side":"OUT","text":"آی قیز، خودتو لو نده."},{"type":"SMS IN","side":"IN","text":"می‌دونم، حواسم هست."},{"type":"SMS OUT","side":"OUT","text":"امروز دوباره بحث رفتن به خونه مادرش شد."},{"type":"SMS IN","side":"IN","text":"تو چی گفتی؟"},{"type":"SMS OUT","side":"OUT","text":"گفتم هر وقت خودش صلاح بدونه."},{"type":"SMS IN","side":"IN","text":"خوبه، بحث رو کش نده."},{"type":"SMS OUT","side":"OUT","text":"بعدش یه تماس کوتاه داشت و رفت بیرون."},{"type":"SMS IN","side":"IN","text":"از تماسش چیزی فهمیدی؟"},{"type":"SMS OUT","side":"OUT","text":"فقط شنیدم گفت هنوز وقتش نرسیده."},{"type":"SMS IN","side":"IN","text":"این حرفش اصلاً خوب نیست."},{"type":"SMS OUT","side":"OUT","text":"منم تمام شب فکرم مشغوله."},{"type":"SMS IN","side":"IN","text":"یه کم استراحت کن، صبح حرف می‌زنیم."},{"type":"SMS OUT","side":"OUT","text":"تو هم مواظب حرف زدنت باش."},{"type":"SMS IN","side":"IN","text":"باشه، سنین دئدیگین کیمی."},{"type":"SMS OUT","side":"OUT","text":"امروز یه پاکت روی میز دیدم."},{"type":"SMS IN","side":"IN","text":"داخلش چی بود؟"},{"type":"SMS OUT","side":"OUT","text":"ندیدم، سریع جمعش کرد."},{"type":"SMS IN","side":"IN","text":"پس چیزی رو قطعی فرض نکن."},{"type":"SMS OUT","side":"OUT","text":"فقط یه برگه با چند تا تاریخ بود."},{"type":"SMS IN","side":"IN","text":"شاید مربوط به کارش باشه."},{"type":"SMS OUT","side":"OUT","text":"ممکنه، ولی چرا وقتی من اومدم پنهونش کرد؟"},{"type":"SMS IN","side":"IN","text":"این قسمت عجیبه، قبول دارم."},{"type":"SMS OUT","side":"OUT","text":"فردا می‌خوام باهات حضوری حرف بزنم."},{"type":"SMS IN","side":"IN","text":"باشه، یه وقت مناسب پیدا می‌کنیم."},{"type":"SMS OUT","side":"OUT","text":"جای شلوغ بهتره، حوصله حرف مردم رو ندارم."},{"type":"SMS IN","side":"IN","text":"قبول، کوتاه و معمولی."},{"type":"SMS OUT","side":"OUT","text":"راستی اون حرف دیروز رو به کسی نگفتی؟"},{"type":"SMS IN","side":"IN","text":"نه، پیش خودم مونده."},{"type":"SMS OUT","side":"OUT","text":"خوبه، فعلاً همین راز بین خودمون بمونه."},{"type":"SMS IN","side":"IN","text":"قول می‌دم."},{"type":"SMS OUT","side":"OUT","text":"امروز خیلی مهربون شده بود، بی‌دلیل."},{"type":"SMS IN","side":"IN","text":"گاهی همین مهربونی آدمو می‌ترسونه."},{"type":"SMS OUT","side":"OUT","text":"برام گل خریده بود."},{"type":"SMS IN","side":"IN","text":"شاید می‌خواد فضا رو عوض کنه."},{"type":"SMS OUT","side":"OUT","text":"من نمی‌دونم باید خوشحال باشم یا نگران."},{"type":"SMS IN","side":"IN","text":"فعلاً نه قضاوت کن، نه واکنش تند نشون بده."},{"type":"SMS OUT","side":"OUT","text":"ازم پرسید چرا این چند روز ساکتم."},{"type":"SMS IN","side":"IN","text":"چی گفتی؟"},{"type":"SMS OUT","side":"OUT","text":"گفتم خسته‌ام و سرم شلوغه."},{"type":"SMS IN","side":"IN","text":"جواب ساده‌ای بود."},{"type":"SMS OUT","side":"OUT","text":"بعد گفت از این به بعد همه‌چی فرق می‌کنه."},{"type":"SMS IN","side":"IN","text":"این جمله رو یادت نگه دار."},{"type":"SMS OUT","side":"OUT","text":"امروز توی جمع یه کنایه زد."},{"type":"SMS IN","side":"IN","text":"به چی اشاره کرد؟"},{"type":"SMS OUT","side":"OUT","text":"گفت بعضی رازها بالاخره خودشونو نشون می‌دن."},{"type":"SMS IN","side":"IN","text":"و تو چی کار کردی؟"},{"type":"SMS OUT","side":"OUT","text":"هیچی، فقط لبخند زدم."},{"type":"SMS IN","side":"IN","text":"یاخجی، وارد بحث نشو."},{"type":"SMS OUT","side":"OUT","text":"از وقتی اون حرفو زد خوابم نمی‌بره."},{"type":"SMS IN","side":"IN","text":"می‌فهمم، ولی خودتو اذیت نکن."},{"type":"SMS OUT","side":"OUT","text":"کاش می‌دونستم دقیقاً چی می‌دونه."},{"type":"SMS IN","side":"IN","text":"منم هنوز مطمئن نیستم."},{"type":"SMS OUT","side":"OUT","text":"یه نفر از فامیل هم امروز سراغمو گرفت."},{"type":"SMS IN","side":"IN","text":"کی بود؟"},{"type":"SMS OUT","side":"OUT","text":"گفت فقط می‌خواسته احوالپرسی کنه."},{"type":"SMS IN","side":"IN","text":"شاید واقعاً همین بوده."},{"type":"SMS OUT","side":"OUT","text":"ولی سؤال‌هاش خیلی ریز بود."},{"type":"SMS IN","side":"IN","text":"پس جواب کوتاه بده."},{"type":"SMS OUT","side":"OUT","text":"از کار و رفت‌وآمدم پرسید."},{"type":"SMS IN","side":"IN","text":"همه‌چی رو لازم نیست تعریف کنی."},{"type":"SMS OUT","side":"OUT","text":"گفتم روزام مثل همیشه می‌گذره."},{"type":"SMS IN","side":"IN","text":"خوبه، همین کافیه."},{"type":"SMS OUT","side":"OUT","text":"امروز یه تماس از شماره ناشناس داشتم."},{"type":"SMS IN","side":"IN","text":"جواب دادی؟"},{"type":"SMS OUT","side":"OUT","text":"نه، زنگ خورد و قطع شد."},{"type":"SMS IN","side":"IN","text":"ممکنه اشتباه گرفته باشن."},{"type":"SMS OUT","side":"OUT","text":"بعدش دوباره زنگ زد."},{"type":"SMS IN","side":"IN","text":"بازم جواب نده اگر نمی‌شناسی."},{"type":"SMS OUT","side":"OUT","text":"باشه، فقط عجیب بود."},{"type":"SMS IN","side":"IN","text":"می‌دونم، ولی عجله نکن."},{"type":"SMS OUT","side":"OUT","text":"تو ازش چیزی شنیدی؟"},{"type":"SMS IN","side":"IN","text":"نه، فعلاً خبر تازه‌ای ندارم."},{"type":"SMS OUT","side":"OUT","text":"پس چرا دیروز گفتی موضوع جدیه؟"},{"type":"SMS IN","side":"IN","text":"چون حرف‌هایی شنیدم، نه بیشتر."},{"type":"SMS OUT","side":"OUT","text":"باشه، نمی‌خوام بی‌خودی بترسم."},{"type":"SMS IN","side":"IN","text":"درسته، آروم باش."},{"type":"SMS OUT","side":"OUT","text":"امروز سر یه موضوع کوچیک دعوامون شد."},{"type":"SMS IN","side":"IN","text":"چی شد مگه؟"},{"type":"SMS OUT","side":"OUT","text":"گفت چرا این‌قدر دیر جواب پیام می‌دم."},{"type":"SMS IN","side":"IN","text":"تو چی گفتی؟"},{"type":"SMS OUT","side":"OUT","text":"گفتم همیشه که گوشی دستم نیست."},{"type":"SMS IN","side":"IN","text":"جواب طبیعی‌ایه."},{"type":"SMS OUT","side":"OUT","text":"بعد گفت این روزا خیلی تغییر کردی."},{"type":"SMS IN","side":"IN","text":"شاید داره رفتارتو بررسی می‌کنه."},{"type":"SMS OUT","side":"OUT","text":"منم گفتم آدم همیشه یه حال نداره."},{"type":"SMS IN","side":"IN","text":"خوبه، بیشتر توضیح نده."},{"type":"SMS OUT","side":"OUT","text":"دلم می‌خواد چند روز از همه دور باشم."},{"type":"SMS IN","side":"IN","text":"تصمیم عجولانه نگیر."},{"type":"SMS OUT","side":"OUT","text":"فقط خسته‌ام، همین."},{"type":"SMS IN","side":"IN","text":"می‌دونم عزیزم."},{"type":"SMS OUT","side":"OUT","text":"امروز یه عکس قدیمی دیدم و یادم افتاد."},{"type":"SMS IN","side":"IN","text":"چی شده که این‌قدر به گذشته فکر می‌کنی؟"},{"type":"SMS OUT","side":"OUT","text":"همه‌چی از یه سوءتفاهم شروع شد."},{"type":"SMS IN","side":"IN","text":"شاید هنوز بشه روشنش کرد."},{"type":"SMS OUT","side":"OUT","text":"دیگه نمی‌دونم به کی اعتماد کنم."},{"type":"SMS IN","side":"IN","text":"حداقل با هم صادق باشیم."},{"type":"SMS OUT","side":"OUT","text":"تو همیشه خبرها رو دیر می‌گی."},{"type":"SMS IN","side":"IN","text":"چون نمی‌خوام با حدس نگرانت کنم."},{"type":"SMS OUT","side":"OUT","text":"ولی من ترجیح می‌دم حقیقت رو بدونم."},{"type":"SMS IN","side":"IN","text":"باشه، هرچی مطمئن باشم می‌گم."},{"type":"SMS OUT","side":"OUT","text":"امروز دوباره اسم اون آدم رو آورد."},{"type":"SMS IN","side":"IN","text":"کدوم آدم؟"},{"type":"SMS OUT","side":"OUT","text":"همونی که دفعه قبل باهاش حرف می‌زد."},{"type":"SMS IN","side":"IN","text":"درباره چی صحبت کردن؟"},{"type":"SMS OUT","side":"OUT","text":"گفت موضوع خانوادگیه."},{"type":"SMS IN","side":"IN","text":"شاید بهتره فعلاً چیزی نپرسی."},{"type":"SMS OUT","side":"OUT","text":"منم دیگه سؤال نکردم."},{"type":"SMS IN","side":"IN","text":"کار درستی کردی."},{"type":"SMS OUT","side":"OUT","text":"یه لحظه حس کردم نگام می‌کنه."},{"type":"SMS IN","side":"IN","text":"شاید متوجه نگرانی‌ات شده."},{"type":"SMS OUT","side":"OUT","text":"سعی کردم عادی باشم."},{"type":"SMS IN","side":"IN","text":"همین بهتره."},{"type":"SMS OUT","side":"OUT","text":"تو خونه همه ساکتن، انگار چیزی شده."},{"type":"SMS IN","side":"IN","text":"فضای خونه رو خوب می‌شناسی، ولی حدس نزن."},{"type":"SMS OUT","side":"OUT","text":"حتی تلویزیون هم روشن نکردن."},{"type":"SMS IN","side":"IN","text":"شاید همه خسته بودن."},{"type":"SMS OUT","side":"OUT","text":"آی قیز، زیادی فکر نکن."},{"type":"SMS IN","side":"IN","text":"چشم، سعی می‌کنم."},{"type":"SMS OUT","side":"OUT","text":"فردا مهمون داریم، حوصله ندارم."},{"type":"SMS IN","side":"IN","text":"لازم نیست خودتو مجبور به حرف زدن کنی."},{"type":"SMS OUT","side":"OUT","text":"می‌ترسم جلوی بقیه چیزی بگه."},{"type":"SMS IN","side":"IN","text":"اگه بحثی پیش اومد، آروم بمون."},{"type":"SMS OUT","side":"OUT","text":"من همیشه باید سکوت کنم؟"},{"type":"SMS IN","side":"IN","text":"نه، فقط الان زمان دعوا نیست."},{"type":"SMS OUT","side":"OUT","text":"دلم می‌خواد همه‌چی تموم بشه."},{"type":"SMS IN","side":"IN","text":"امیدوارم زودتر تکلیف روشن بشه."},{"type":"SMS OUT","side":"OUT","text":"امروز یه پیام فرستاد و پاکش کرد."},{"type":"SMS IN","side":"IN","text":"متنش رو دیدی؟"},{"type":"SMS OUT","side":"OUT","text":"فقط چند کلمه اولش رو خوندم."},{"type":"SMS IN","side":"IN","text":"چی نوشته بود؟"},{"type":"SMS OUT","side":"OUT","text":"نوشته بود باید با هم حرف بزنیم."},{"type":"SMS IN","side":"IN","text":"شاید موضوع مهمی داشته."},{"type":"SMS OUT","side":"OUT","text":"بعدش دیگه چیزی نفرستاد."},{"type":"SMS IN","side":"IN","text":"منتظر بمون، شاید خودش توضیح بده."},{"type":"SMS OUT","side":"OUT","text":"به نظرت جواب بدم؟"},{"type":"SMS IN","side":"IN","text":"اگه لازم می‌دونی، کوتاه و معمولی جواب بده."},{"type":"SMS OUT","side":"OUT","text":"نوشتم باشه، هر وقت فرصت داشتی."},{"type":"SMS IN","side":"IN","text":"خوبه."},{"type":"SMS OUT","side":"OUT","text":"هنوز جواب نداده."},{"type":"SMS IN","side":"IN","text":"پس فعلاً گوشی رو کنار بذار."},{"type":"SMS OUT","side":"OUT","text":"امروز خیلی دلم گرفته."},{"type":"SMS IN","side":"IN","text":"کاش می‌تونستم یه کم آرومت کنم."},{"type":"SMS OUT","side":"OUT","text":"همین که حرف می‌زنیم خوبه."},{"type":"SMS IN","side":"IN","text":"منم خوشحالم که تنها نیستی."},{"type":"SMS OUT","side":"OUT","text":"ولی نمی‌خوام تو هم گرفتار بشی."},{"type":"SMS IN","side":"IN","text":"نگران من نباش، حواسم به خودم هست."},{"type":"SMS OUT","side":"OUT","text":"شنیدم آخر هفته قراره سفر بره."},{"type":"SMS IN","side":"IN","text":"از کجا شنیدی؟"},{"type":"SMS OUT","side":"OUT","text":"خودش موقع تلفن گفت."},{"type":"SMS IN","side":"IN","text":"شاید برنامه کاری باشه."},{"type":"SMS OUT","side":"OUT","text":"اگه بره، خونه آروم‌تر می‌شه."},{"type":"SMS IN","side":"IN","text":"فعلاً روی چیزی حساب باز نکن."},{"type":"SMS OUT","side":"OUT","text":"گفت شاید برنامه عوض بشه."},{"type":"SMS IN","side":"IN","text":"پس هنوز قطعی نیست."},{"type":"SMS OUT","side":"OUT","text":"امروز ازم پرسید با تو حرف زدم یا نه."},{"type":"SMS IN","side":"IN","text":"چی جواب دادی؟"},{"type":"SMS OUT","side":"OUT","text":"گفتم مدت‌هاست حرف نزدیم."},{"type":"SMS IN","side":"IN","text":"خوبه، بحث رو همون‌جا تموم کن."},{"type":"SMS OUT","side":"OUT","text":"بعد خندید و گفت می‌دونم."},{"type":"SMS IN","side":"IN","text":"این حرفش یعنی چی؟"},{"type":"SMS OUT","side":"OUT","text":"نمی‌دونم، ولی دلم شور افتاده."},{"type":"SMS IN","side":"IN","text":"آروم باش، شاید فقط شوخی کرده."},{"type":"SMS OUT","side":"OUT","text":"فردا اگه خبری شد بهم بگو."},{"type":"SMS IN","side":"IN","text":"حتماً، ولی اول مطمئن می‌شم."},{"type":"SMS OUT","side":"OUT","text":"باشه، دیگه مزاحمت نمی‌شم."},{"type":"SMS IN","side":"IN","text":"مزاحم نیستی، شب بخیر."},{"type":"SMS OUT","side":"OUT","text":"گئجه‌ن خیر، مراقب خودت باش."},{"type":"SMS IN","side":"IN","text":"سن ده، خداحافظ."}];
- const moreCallEvents=[{"type":"MISSED CALL","side":"CALL","direction":"IN","duration":"","text":"تماس ورودی بدون پاسخ"},{"type":"CALL OUT","side":"CALL","direction":"OUT","duration":"00:58","text":"تماس خروجی برقرار شد"},{"type":"CALL IN","side":"CALL","direction":"IN","duration":"02:14","text":"تماس ورودی برقرار شد"},{"type":"MISSED CALL","side":"CALL","direction":"OUT","duration":"","text":"تماس خروجی بی‌پاسخ"},{"type":"CALL IN","side":"CALL","direction":"IN","duration":"00:31","text":"تماس ورودی برقرار شد"},{"type":"CALL OUT","side":"CALL","direction":"OUT","duration":"04:06","text":"تماس خروجی برقرار شد"},{"type":"MISSED CALL","side":"CALL","direction":"IN","duration":"","text":"تماس ورودی بدون پاسخ"},{"type":"CALL OUT","side":"CALL","direction":"OUT","duration":"01:42","text":"تماس خروجی برقرار شد"},{"type":"CALL IN","side":"CALL","direction":"IN","duration":"03:27","text":"تماس ورودی برقرار شد"},{"type":"MISSED CALL","side":"CALL","direction":"OUT","duration":"","text":"تماس خروجی بی‌پاسخ"},{"type":"CALL OUT","side":"CALL","direction":"OUT","duration":"00:49","text":"تماس خروجی برقرار شد"},{"type":"CALL IN","side":"CALL","direction":"IN","duration":"01:18","text":"تماس ورودی برقرار شد"}];
- events.push(...moreStoryMessages,...moreCallEvents);
-
  const extraMessages=[
-  {type:'SMS OUT',side:'OUT',text:'بخدا من نمیدونم'},
-  {type:'SMS OUT',side:'OUT',text:'یه قرار بزاریم توضیح میدم بهت نگران نباش'},
-  {type:'SMS OUT',side:'OUT',text:'نه بابا خوابم میاد'},
-  {type:'SMS OUT',side:'OUT',text:'ببین آدرس اون دکتر رو هم برام بفرس'},
-  {type:'SMS OUT',side:'OUT',text:'تو دیدی اونو مراسم بود'},
-  {type:'SMS OUT',side:'OUT',text:'ارشان اونجا بود'},
-  {type:'SMS OUT',side:'OUT',text:'باشه فردا میبینمت'},
-  {type:'SMS IN',side:'IN',text:'امیر می‌دونه'},
-  {type:'SMS IN',side:'IN',text:'نه بابا رفته بودیم خرید'},
-  {type:'SMS IN',side:'IN',text:'راستی از وحشیا چخبر'},
-  {type:'SMS IN',side:'IN',text:'😂😂😂😂'},
-  {type:'SMS IN',side:'IN',text:'ببین نگفتم'},
-  {type:'SMS IN',side:'IN',text:'من رسیدم کجایی'},
-  {type:'SMS IN',side:'IN',text:'فعلا بهش زنگ نزن به منم پیام نده زنگ میزنم خودم'}
+  {type:'SMS OUT',side:'OUT',text:'جلسه وکیل چطور پیش رفت؟'},
+  {type:'SMS IN',side:'IN',text:'گفت اول باید مدارک و شرایط نفقه بررسی بشه.'},
+  {type:'SMS OUT',side:'OUT',text:'خوبه، حداقل مسیرت روشن‌تر شده.'},
+  {type:'SMS IN',side:'IN',text:'هنوز از واکنش امیر می‌ترسم.'},
+  {type:'SMS OUT',side:'OUT',text:'آروم و قانونی جلو برو، لازم نیست تنهایی تصمیم بگیری.'},
+  {type:'SMS IN',side:'IN',text:'ارشان امشب زود خوابید.'},
+  {type:'SMS OUT',side:'OUT',text:'خدا کنه این روزها براش سبک‌تر بگذره.'},
+  {type:'SMS IN',side:'IN',text:'فردا دوباره بهت زنگ می‌زنم.'},
+  {type:'SMS OUT',side:'OUT',text:'باشه عزیزم، هر وقت خواستی.'}
  ];
  const openingMessages=[
   {type:'SMS OUT',side:'OUT',text:'آی قیز، بیداری؟ امروز چطوری؟'},
@@ -257,14 +292,21 @@ function renderArchive(stage,id){
   {type:'SMS IN',side:'IN',text:'مرسی قیز، فعلاً شب بخیر.'}
  ];
  const softSpyOpening=[
-  {type:'SMS OUT',side:'OUT',text:'راستی امروز یه چیز کوچیک دیدم، شاید هم اتفاقی بوده.'},
-  {type:'SMS IN',side:'IN',text:'چی دیدی؟ چرا این‌قدر مبهم حرف می‌زنی؟'},
-  {type:'SMS OUT',side:'OUT',text:'یکی از آشناها درباره ساعت رفت‌وآمدت پرس‌وجو می‌کرد.'},
-  {type:'SMS IN',side:'IN',text:'شاید فقط یه سؤال معمولی بوده، نه؟'},
-  {type:'SMS OUT',side:'OUT',text:'شاید، منم نمی‌خوام بی‌خودی نگرانت کنم.'},
-  {type:'SMS IN',side:'IN',text:'پس اگه چیز مطمئنی نیست فعلاً بی‌خیالش شو.'},
-  {type:'SMS OUT',side:'OUT',text:'باشه، فقط امروز دوباره اسم تو رو آورد.'},
-  {type:'SMS IN',side:'IN',text:'عجیبه... بعداً آروم با هم حرف می‌زنیم.'}
+  {type:'SMS OUT',side:'OUT',text:'راستی، می‌خواستم درباره امیر ازت یه چیزی بپرسم.'},
+  {type:'SMS IN',side:'IN',text:'چی شده؟ چرا اسم امیر رو آوردی؟'},
+  {type:'SMS OUT',side:'OUT',text:'این روزها ازش خبر داری؟ می‌خوام بدونم اوضاعش چطوره.'},
+  {type:'SMS IN',side:'IN',text:'چند روزه ذهنم درگیره. تو چیزی از برنامه‌هاش می‌دونی؟'},
+  {type:'SMS OUT',side:'OUT',text:'چیزهایی شنیدم، ولی نمی‌خوام حرف غیرقطعی بزنم.'},
+  {type:'SMS IN',side:'IN',text:'هرچی درباره خودش و شرایطش می‌دونی بهم بگو.'},
+  {type:'SMS OUT',side:'OUT',text:'باشه، فقط اول بگو دقیقاً دنبال چی هستی.'},
+  {type:'SMS IN',side:'IN',text:'می‌خوام برای آینده خودم و ارشان تصمیم جدی بگیرم.'}
+ ];
+ const warningOpening=[
+  {type:'SMS OUT',side:'OUT',text:'حالا فهمیدم چرا این‌قدر درباره امیر سؤال می‌کنی.'},
+  {type:'SMS IN',side:'IN',text:'دیگه خسته شدم. می‌خوام امیر به زندان بیفته.'},
+  {type:'SMS OUT',side:'OUT',text:'آی قیز، این تصمیم شوخی‌بردار نیست. منظورت دقیقاً چیه؟'},
+  {type:'SMS IN',side:'IN',text:'می‌خوام نفقه ارشان رو هم به اجرا بذارم و از حقم نگذرم.'},
+  {type:'SMS OUT',side:'OUT',text:'برای نفقه از راه قانونی اقدام کن؛ من توی ساختن اتهام یا داستان دروغ همراهت نمی‌شم.'}
  ];
  events.unshift(...openingMessages,...friendlyContinuation,...softSpyOpening,...warningOpening);
  const seedText=start+'|'+end+'|OBSIDIAN-STORY';
@@ -296,15 +338,15 @@ function renderArchive(stage,id){
    schedule.push({dayOffset:activeOffsets[dayIndex],minuteOfDay});
   }
  });
- // Story pacing: friendly exchanges first, a quiet gap, then subtle concern and the warning.
+ // Story pacing: 60 friendly exchanges first, then a quiet gap, followed by the new Amir / Arshan storyline.
  const naturalTimes=[ [9,12],[9,24],[10,5],[10,18],[11,2],[11,14],[12,8],[12,19],[13,7],[13,21],[15,4],[15,16],[16,32],[16,44],[18,5],[18,19],[20,12],[20,24],[21,8],[21,20] ];
  const putSlot=(index,dayOffset,hour,minute)=>{if(index<schedule.length)schedule[index]={dayOffset:Math.min(Math.max(0,dayOffset),span-1),minuteOfDay:hour*60+minute};};
  for(let i=0;i<60;i++){const day=Math.floor(i/20),t=naturalTimes[i%20];putSlot(i,day,t[0],t[1]);}
- // Days 4–8 remain silent; low-key questions begin around day 9.
+ // A quiet gap follows the friendly opening; the first questions about Amir begin around day 9.
  for(let i=60;i<68;i++){const day=8+Math.floor((i-60)/4),t=[[10,14],[10,29],[13,6],[13,22],[18,11],[18,26],[20,3],[20,17]][i-60];putSlot(i,day,t[0],t[1]);}
- // The explicit warning lands about a week after the friendly stretch.
+ // The central conflict is revealed immediately after the subtle questions.
  for(let i=68;i<73;i++){const t=[[21,7],[21,19],[21,42],[22,3],[22,18]][i-68];putSlot(i,9,t[0],t[1]);}
- // Keep the remaining plot after the warning so nothing jumps ahead of it.
+ // Keep the rest of the fictional legal-conflict storyline after the reveal.
  for(let i=73;i<schedule.length;i++)schedule[i]={dayOffset:Math.max(Math.min(10,span-1),schedule[i].dayOffset),minuteOfDay:schedule[i].minuteOfDay};
  const rows=events.map((ev,i)=>{
   const slot=schedule[i],date=new Date(startDate.getTime()+slot.dayOffset*86400000),day=date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
